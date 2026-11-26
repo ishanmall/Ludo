@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Royal 3D Ludo — Predator AI & 8-Player Edition</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Compact Top Bar (Flex child so board is centered cleanly below it on PC & Mobile) -->
+    <header id="top-bar" class="hidden">
+      <div class="turn-pill">
+        <span id="turn-color-dot" class="color-dot"></span>
+        <span id="turn-name" class="turn-name">You</span>
+      </div>
+
+      <div id="scoreboard" class="score-strip"></div>
+
+      <div class="top-actions">
+        <button id="btn-cam-reset" class="tool-btn" title="Reset View">↺</button>
+        <button id="btn-cam-top" class="tool-btn" title="Top View">⊞</button>
+        <button id="btn-sound" class="tool-btn" title="Toggle Sound">🔊</button>
+        <button id="btn-new-game" class="tool-btn accent" title="Match Setup">⚙</button>
+      </div>
+    </header>
+
+    <!-- Full Unobstructed 3D Board Viewport -->
+    <div id="board-viewport"></div>
+  </div>
+
+  <!-- Compact Floating Corner Dice Trigger -->
+  <button id="fab-dice" class="fab-dice hidden" aria-label="Roll Dice">
+    <span class="fab-icon">🎲</span>
+    <span id="fab-val" class="fab-val">—</span>
+  </button>
+
+  <!-- Setup Modal -->
+  <div id="setup-overlay" class="overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h1>ROYAL 3D LUDO</h1>
+        <p>4 / 6 / 8-Arm 3D Board • Center 3D Dice • Predator Math-Physics AI</p>
+      </div>
+
+      <!-- Mode Selector -->
+      <div class="section-block">
+        <label class="section-label">Game Mode</label>
+        <div class="segmented-control">
+          <button id="mode-cpu" class="seg-btn active" data-mode="computer">🤖 VS Computer (4P)</button>
+          <button id="mode-pvp" class="seg-btn" data-mode="player">👥 VS Player (2–8P)</button>
+        </div>
+      </div>
+
+      <!-- VS Computer Options -->
+      <div id="cpu-config" class="section-block">
+        <label class="section-label">Computer Opponents (4-Player Base Board)</label>
+        <div class="option-grid cols-3">
+          <button class="opt-btn" data-cpu="1">
+            <strong>1 Computer</strong>
+            <span>1v1 Hunter AI</span>
+          </button>
+          <button class="opt-btn" data-cpu="2">
+            <strong>2 Computers</strong>
+            <span>1v2 Coalition AI</span>
+          </button>
+          <button class="opt-btn active" data-cpu="3">
+            <strong>3 Computers</strong>
+            <span>1v3 Full 4P AI</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- VS Player Options -->
+      <div id="pvp-config" class="section-block hidden">
+        <label class="section-label">Human Players (Up to 8 Colors)</label>
+        <div class="player-count-row" id="player-count-buttons">
+          <button class="num-btn active" data-players="2">2P</button>
+          <button class="num-btn" data-players="3">3P</button>
+          <button class="num-btn" data-players="4">4P</button>
+          <button class="num-btn" data-players="5">5P</button>
+          <button class="num-btn" data-players="6">6P</button>
+          <button class="num-btn" data-players="7">7P</button>
+          <button class="num-btn" data-players="8">8P</button>
+        </div>
+
+        <!-- Dual Alternate Colors Toggle (2P->4C, 3P->6C, 4P->8C) -->
+        <div id="dual-color-box" class="dual-box">
+          <div class="dual-row">
+            <div>
+              <strong id="dual-title">Dual Alternate Colors (2P → 4 Colors)</strong>
+              <p id="dual-desc">Each player controls 2 alternate colors. Friendly colors coexist safely.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="chk-dual-colors" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Optional Fill Empty Slots With Computer (Shown only when blank slots exist) -->
+        <div id="ai-fill-box" class="ai-fill-box hidden">
+          <div class="ai-fill-head">
+            <strong id="ai-fill-title">Empty Slot Available (Optional)</strong>
+            <span class="optional-tag">Not Compulsory</span>
+          </div>
+          <p id="ai-fill-desc">Leave empty spots blank or fill them with Computer AI.</p>
+          <div id="ai-fill-buttons" class="ai-fill-buttons"></div>
+        </div>
+
+        <!-- Interactive Board Slot Assignment -->
+        <div class="assignment-box">
+          <div class="assignment-header">
+            <span id="board-layout-info">4-Arm Board</span>
+            <button id="btn-fix-alternate" class="mini-btn hidden">⚡ Fix Alternate</button>
+          </div>
+          <div id="color-slots-grid" class="color-slots-grid"></div>
+          <div class="assignment-hint" id="assignment-hint">Tap any blank/AI slot to toggle Computer, or tap a color to swap owner.</div>
+        </div>
+      </div>
+
+      <button id="btn-start-match" class="start-btn">START MATCH</button>
+    </div>
+  </div>
+
+  <!-- Winner Modal -->
+  <div id="winner-overlay" class="overlay hidden">
+    <div class="modal-card winner-card">
+      <div class="trophy">🏆</div>
+      <h2 id="winner-title">Winner</h2>
+      <p id="winner-sub"></p>
+      <div id="winner-stats" class="winner-stats"></div>
+      <div class="winner-actions">
+        <button id="btn-rematch" class="start-btn">PLAY AGAIN</button>
+        <button id="btn-back-setup" class="secondary-btn">Match Setup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
